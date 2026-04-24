@@ -22,7 +22,19 @@ for (const dir of [tempDir, outputDir]) {
 }
 
 const allowedOrigin = process.env.CLIENT_ORIGIN || "http://localhost:5173";
-app.use(cors({ origin: allowedOrigin }));
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin) return callback(null, true);
+      const isConfiguredOrigin = origin === allowedOrigin;
+      const isLocalDevOrigin = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin);
+      if (isConfiguredOrigin || isLocalDevOrigin) {
+        return callback(null, true);
+      }
+      return callback(new Error("CORS blocked for this origin."));
+    }
+  })
+);
 app.use(express.json());
 app.use("/outputs", express.static(outputDir));
 

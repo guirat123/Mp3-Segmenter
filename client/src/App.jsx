@@ -80,6 +80,22 @@ function App() {
     });
   }, [history, historyFilter]);
 
+  const forceDownload = useCallback(async (url, filename) => {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error("Download failed.");
+    }
+    const blob = await response.blob();
+    const blobUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = blobUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(blobUrl);
+  }, []);
+
   const pageContent = useMemo(() => {
     if (activePage === "Home") {
       return (
@@ -101,6 +117,13 @@ function App() {
             items={filteredHistory}
             activeFilter={historyFilter}
             onFilterChange={setHistoryFilter}
+            onDownload={async (url, filename) => {
+              try {
+                await forceDownload(url, filename);
+              } catch {
+                setError("Could not download this file. Please try again.");
+              }
+            }}
             onDelete={(id) => setHistory((prev) => prev.filter((item) => item.id !== id))}
           />
         </section>
@@ -218,6 +241,7 @@ function App() {
 
                 setResult(data);
                 setExtractStatus("success");
+                await forceDownload(data.downloadUrl, data.fileName);
                 setHistory((prev) => [
                   {
                     id: crypto.randomUUID(),
@@ -227,7 +251,11 @@ function App() {
                   ...prev
                 ]);
               } catch (extractError) {
-                setError(extractError.message);
+                if (extractError?.name === "TypeError") {
+                  setError("Cannot reach backend API. Start server and check VITE_API_BASE_URL.");
+                } else {
+                  setError(extractError.message);
+                }
                 setExtractStatus("idle");
               } finally {
                 setIsLoading(false);
@@ -248,7 +276,14 @@ function App() {
               <p className="mb-2 text-emerald-300">Segment ready: {result.fileName}</p>
               <a
                 href={result.downloadUrl}
-                download={result.fileName}
+                onClick={async (event) => {
+                  event.preventDefault();
+                  try {
+                    await forceDownload(result.downloadUrl, result.fileName);
+                  } catch {
+                    setError("Could not download this file. Please try again.");
+                  }
+                }}
                 className="inline-flex rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-500"
               >
                 Download Segment
@@ -265,6 +300,7 @@ function App() {
     error,
     file,
     filteredHistory,
+    forceDownload,
     handleFileSelected,
     history,
     extractStatus,

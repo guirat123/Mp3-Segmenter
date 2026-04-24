@@ -2,7 +2,7 @@ import { FiDownload, FiPlay, FiTrash2 } from "react-icons/fi";
 
 const FILTERS = ["Today", "Last 7 Days", "All"];
 
-function HistoryList({ items, onDelete, activeFilter, onFilterChange }) {
+function HistoryList({ items, onDelete, activeFilter, onFilterChange, onDownload }) {
   if (!items.length) {
     return <p className="text-sm text-slate-400">No extraction history yet.</p>;
   }
@@ -47,14 +47,14 @@ function HistoryList({ items, onDelete, activeFilter, onFilterChange }) {
               >
                 <FiPlay />
               </a>
-              <a
-                href={item.downloadUrl}
-                download={`${item.segmentName}.mp3`}
+              <button
+                type="button"
+                onClick={() => onDownload(item.downloadUrl, `${item.segmentName}.mp3`)}
                 className="rounded-lg border border-slate-600 p-2 text-slate-200 transition hover:border-violet-500 hover:bg-slate-800"
                 title="Download"
               >
                 <FiDownload />
-              </a>
+              </button>
               <button
                 onClick={() => onDelete(item.id)}
                 className="rounded-lg border border-rose-600/50 p-2 text-rose-300 transition hover:bg-rose-950/40"
