@@ -1,0 +1,22 @@
+{
+  "name": "mp3-segmenter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Full-stack MP3 audio segmentation web app (React + Tailwind + Express + ffmpeg)",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "install:all": "npm install --workspaces --include-workspace-root=false",
+    "dev": "npm-run-all -p dev:server dev:client",
+    "dev:server": "npm --workspace server run dev",
+    "dev:client": "npm --workspace client run dev",
+    "build": "npm --workspace client run build",
+    "start": "npm --workspace server start",
+    "lint": "npm --workspace client run lint"
+  },
+  "devDependencies": {
+    "npm-run-all": "^4.1.5"
+  }
+}
