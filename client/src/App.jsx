@@ -86,6 +86,26 @@ function App() {
       throw new Error("Download failed.");
     }
     const blob = await response.blob();
+
+    // Ask user where to save when File System Access API is available (Chromium browsers).
+    if (typeof window.showSaveFilePicker === "function") {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: filename,
+        types: [
+          {
+            description: "MP3 Audio",
+            accept: {
+              "audio/mpeg": [".mp3"]
+            }
+          }
+        ]
+      });
+      const writable = await handle.createWritable();
+      await writable.write(blob);
+      await writable.close();
+      return;
+    }
+
     const blobUrl = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = blobUrl;
