@@ -17,8 +17,8 @@ function App() {
   const [file, setFile] = useState(null);
   const [sourceUrl, setSourceUrl] = useState("");
   const [sourceDuration, setSourceDuration] = useState(null);
-  const [startTime, setStartTime] = useState("00:00");
-  const [endTime, setEndTime] = useState("00:10");
+  const [startTime, setStartTime] = useState("00:00.000");
+  const [endTime, setEndTime] = useState("00:10.000");
   const [segmentName, setSegmentName] = useState("my-segment");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
@@ -60,8 +60,8 @@ function App() {
     setFile(selectedFile);
     setSourceUrl(nextUrl);
     setSourceDuration(null);
-    setStartTime("00:00");
-    setEndTime("00:10");
+    setStartTime("00:00.000");
+    setEndTime("00:10.000");
     setExtractStatus("idle");
   }, [sourceUrl]);
 
@@ -159,7 +159,7 @@ function App() {
           </p>
           <ul className="list-disc space-y-2 pl-5 text-slate-300">
             <li>Upload MP3 via drag-and-drop or file picker.</li>
-            <li>Drag the waveform selection region or type exact time values.</li>
+            <li>Drag the waveform selection region or type exact time values with milliseconds.</li>
             <li>Preview and download extracted segments instantly.</li>
             <li>Use keyboard shortcuts for faster editing.</li>
           </ul>
@@ -199,16 +199,16 @@ function App() {
         <div className="card space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <TimeInput
-              label="Start Time (sec or mm:ss)"
+              label="Start Time (sec or mm:ss.mmm)"
               value={startTime}
               onChange={setStartTime}
-              placeholder="e.g. 12 or 00:12"
+              placeholder="e.g. 12.345 or 00:12.345"
             />
             <TimeInput
-              label="End Time (sec or mm:ss)"
+              label="End Time (sec or mm:ss.mmm)"
               value={endTime}
               onChange={setEndTime}
-              placeholder="e.g. 42 or 00:42"
+              placeholder="e.g. 42.500 or 00:42.500"
             />
           </div>
           <div className="rounded-xl border border-slate-700 bg-slate-900/70 p-3">
