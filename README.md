@@ -148,3 +148,29 @@ Response:
 - Extracted files are stored in `server/outputs`.
 - Temporary uploaded files are cleaned automatically.
 - For production, place the API behind a reverse proxy and persist history in a database instead of localStorage.
+
+## Deployment (Single Service)
+
+You can deploy this app as **one Node service** (backend + built frontend served by Express).
+
+### Render (recommended)
+
+1. Push this repo to GitHub.
+2. In Render, create a new **Web Service** from your repo.
+3. Use these settings:
+   - Root Directory: `server`
+   - Build Command: `npm install && npm install --prefix ../client && npm run build --prefix ../client`
+   - Start Command: `npm start`
+4. Add environment variables:
+   - `PORT` = `10000` (or leave default from Render)
+   - `CLIENT_ORIGIN` = your deployed URL (optional; leave empty to allow all origins)
+5. Deploy. Your site will be available at the Render URL.
+
+### Railway
+
+1. Create a new Railway project from this repo.
+2. Set service root to `server`.
+3. Use the same build/start commands:
+   - Build: `npm install && npm install --prefix ../client && npm run build --prefix ../client`
+   - Start: `npm start`
+4. Add `CLIENT_ORIGIN` only if you want strict CORS.

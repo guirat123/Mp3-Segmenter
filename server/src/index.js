@@ -11,6 +11,7 @@ import { parseTimeToSeconds } from "./utils/time.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+app.set("trust proxy", 1);
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -21,14 +22,19 @@ for (const dir of [tempDir, outputDir]) {
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
 }
 
-const allowedOrigin = process.env.CLIENT_ORIGIN || "http://localhost:5173";
+const configuredOrigins = (process.env.CLIENT_ORIGIN || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 app.use(
   cors({
     origin: (origin, callback) => {
       if (!origin) return callback(null, true);
-      const isConfiguredOrigin = origin === allowedOrigin;
+      const isConfiguredOrigin =
+        configuredOrigins.length > 0 && configuredOrigins.includes(origin);
       const isLocalDevOrigin = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin);
-      if (isConfiguredOrigin || isLocalDevOrigin) {
+      const allowAllOrigins = configuredOrigins.length === 0;
+      if (allowAllOrigins || isConfiguredOrigin || isLocalDevOrigin) {
         return callback(null, true);
       }
       return callback(new Error("CORS blocked for this origin."));
@@ -37,6 +43,12 @@ app.use(
 );
 app.use(express.json());
 app.use("/outputs", express.static(outputDir));
+
+const clientDistDir = path.join(__dirname, "..", "..", "client", "dist");
+const clientIndexPath = path.join(clientDistDir, "index.html");
+if (fs.existsSync(clientIndexPath)) {
+  app.use(express.static(clientDistDir));
+}
 
 const storage = multer.diskStorage({
   destination: (_, __, cb) => cb(null, tempDir),
@@ -110,6 +122,15 @@ app.post("/api/extract", upload.single("audio"), async (req, res) => {
     }
   }
 });
+
+if (fs.existsSync(clientIndexPath)) {
+  app.get("*", (req, res, next) => {
+    if (req.path.startsWith("/api") || req.path.startsWith("/outputs")) {
+      return next();
+    }
+    return res.sendFile(clientIndexPath);
+  });
+}
 
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
