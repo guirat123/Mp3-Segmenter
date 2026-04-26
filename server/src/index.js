@@ -125,7 +125,11 @@ app.post("/api/extract", upload.single("audio"), async (req, res) => {
 
 if (fs.existsSync(clientIndexPath)) {
   app.get("*", (req, res, next) => {
-    if (req.path.startsWith("/api") || req.path.startsWith("/outputs")) {
+    if (
+      req.path.startsWith("/api") ||
+      req.path.startsWith("/outputs") ||
+      req.path.startsWith("/static")
+    ) {
       return next();
     }
     return res.sendFile(clientIndexPath);
