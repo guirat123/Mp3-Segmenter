@@ -7,8 +7,10 @@
   "functions": {
     "api/extract.js": {
       "maxDuration": 60,
-      "memory": 1024,
       "includeFiles": "node_modules/ffmpeg-static/**"
     }
-  }
+  },
+  "rewrites": [
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
 }
