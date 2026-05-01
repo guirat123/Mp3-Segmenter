@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from "react";
+import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MB } from "../constants.js";
 
 // Reusable MP3 drop zone: supports drag-and-drop + click to open file picker.
 export default function Dropzone({ onFile, disabled = false }) {
@@ -15,6 +16,11 @@ export default function Dropzone({ onFile, disabled = false }) {
         file.name.toLowerCase().endsWith(".mp3");
       if (!isMp3) {
         setError("Please select an MP3 file.");
+        return;
+      }
+      if (file.size > MAX_UPLOAD_BYTES) {
+        const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
+        setError(`That file is ${sizeMB} MB. Max upload size is ${MAX_UPLOAD_MB} MB.`);
         return;
       }
       setError("");
@@ -68,6 +74,9 @@ export default function Dropzone({ onFile, disabled = false }) {
           </p>
           <p className="text-sm text-slate-500 dark:text-slate-400">
             or <span className="text-brand-600 dark:text-brand-400">click to browse</span>
+          </p>
+          <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">
+            Max {MAX_UPLOAD_MB} MB
           </p>
         </div>
         <input

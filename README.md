@@ -84,6 +84,32 @@ npm run build          # builds the React app into client/dist
 npm start              # starts the API server (serve client/dist behind your own proxy)
 ```
 
+## Deployment (Vercel)
+
+The repo ships with a `vercel.json` and a Vercel serverless function under `api/`
+that mirrors the Express extract endpoint, so the whole app deploys as a single
+Vercel project (static frontend + serverless `/api/extract`).
+
+Trade-offs vs. the traditional Express backend:
+
+- Uploads are capped at **4 MB** because Vercel's serverless functions limit
+  request bodies to ~4.5 MB (see `client/src/constants.js`).
+- The function uses [`ffmpeg-static`](https://www.npmjs.com/package/ffmpeg-static)
+  for the binary and writes through `/tmp` (the only writable path on Vercel).
+- `maxDuration` is set to 60s in `vercel.json`.
+
+Deploy from the repo root:
+
+```bash
+npm i -g vercel
+vercel --token $VERCEL_TOKEN          # first-time link to a Vercel project
+vercel deploy --prod --token $VERCEL_TOKEN
+```
+
+For larger files / longer trims keep using the Express server in `server/`
+behind your own host (Render, Fly, Railway, etc.) — the `api/` function is
+purely additive and the local dev story (`npm run dev`) is unchanged.
+
 ## API
 
 `POST /api/extract` — multipart form:
