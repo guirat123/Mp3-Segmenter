@@ -15,3 +15,5 @@ server/output/*
 client/dist
 coverage
 .vite
+.vercel
+.env*.local
